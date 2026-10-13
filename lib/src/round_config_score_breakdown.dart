@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 /// Component-level explanation for one applied score delta.
 final class ScoreDeltaBreakdown {

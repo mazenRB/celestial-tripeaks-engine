@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 TriPeaksRuleError? _validateAction(TriPeaksState state, TriPeaksAction action) {
   if (state.isTimedOut) {

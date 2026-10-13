@@ -1,19 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
-
-const int _serializationSchemaV1 = 1;
-
-/// Returns a stable deterministic fingerprint for a round [state].
-///
-/// The fingerprint is derived from canonical serialization and a stable
-/// platform-independent hash algorithm.
-String stateFingerprint(TriPeaksState state) {
-  return _fingerprintFromMap(state.toMap());
-}
-
-/// Returns a stable deterministic fingerprint for a full [state] session.
-String sessionFingerprint(TriPeaksSessionState state) {
-  return _fingerprintFromMap(state.toMap());
-}
+part of 'replay_library.dart';
 
 /// Returns a deterministic fingerprint of replayed session state.
 ///
@@ -25,50 +10,6 @@ String replayFingerprint(
   final step = stepN ?? replay.entries.length;
   final state = replayStep(replay, step);
   return sessionFingerprint(state);
-}
-
-/// Typed decode failure codes.
-enum DecodeFailureCode {
-  unsupportedSchemaVersion,
-  invalidPayload,
-  unknownType,
-}
-
-/// Typed decode failure details.
-final class DecodeFailure {
-  /// Creates decode failure details.
-  const DecodeFailure({
-    required this.code,
-    required this.message,
-  });
-
-  /// Machine-friendly error code.
-  final DecodeFailureCode code;
-
-  /// Human-friendly error message.
-  final String message;
-}
-
-/// Typed decode result.
-final class DecodeResult<T> {
-  /// Creates successful decode result.
-  const DecodeResult.success(this.value)
-      : error = null,
-        isSuccess = true;
-
-  /// Creates failed decode result.
-  const DecodeResult.failure(this.error)
-      : value = null,
-        isSuccess = false;
-
-  /// Decoded value for success.
-  final T? value;
-
-  /// Failure details for errors.
-  final DecodeFailure? error;
-
-  /// Whether decoding succeeded.
-  final bool isSuccess;
 }
 
 /// State envelope for schema version 1.
@@ -238,48 +179,4 @@ DecodeResult<ActionEnvelopeV1> _decodeActionEnvelopeV1(
         ),
       );
   }
-}
-
-String _fingerprintFromMap(Map<String, dynamic> map) {
-  final canonical = jsonEncode(_canonicalizeJsonValue(map));
-  final hash = _fnv1a32Full(canonical);
-  return hash.toRadixString(16).padLeft(8, '0');
-}
-
-Object? _canonicalizeJsonValue(Object? value) {
-  switch (value) {
-    case null:
-      return null;
-    case bool():
-      return value;
-    case num():
-      return value;
-    case String():
-      return value;
-    case List<dynamic>():
-      return value
-          .map<Object?>((item) => _canonicalizeJsonValue(item))
-          .toList(growable: false);
-    case Map<dynamic, dynamic>():
-      final entries = value.entries
-          .map((entry) => (entry.key.toString(), entry.value))
-          .toList(growable: false)
-        ..sort((a, b) => a.$1.compareTo(b.$1));
-      final out = <String, Object?>{};
-      for (final entry in entries) {
-        out[entry.$1] = _canonicalizeJsonValue(entry.$2);
-      }
-      return out;
-    default:
-      throw StateError('Unsupported canonical JSON value type: $value');
-  }
-}
-
-int _fnv1a32Full(String input) {
-  var hash = 0x811C9DC5;
-  for (final byte in utf8.encode(input)) {
-    hash ^= byte;
-    hash = (hash * 0x01000193) & 0xFFFFFFFF;
-  }
-  return hash;
 }

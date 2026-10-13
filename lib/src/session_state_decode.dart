@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
   Map<String, dynamic> map,
@@ -159,6 +159,23 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
       ),
     );
   }
+  final roundCount = rulesetResult.value!.roundsPerGame;
+  final storedRoundsTimedOut = roundsTimedOut is int ? roundsTimedOut : null;
+  if (currentRoundNumber < 1 ||
+      currentRoundNumber > roundCount ||
+      roundsCompleted < 0 ||
+      roundsCompleted > roundCount ||
+      roundsWon < 0 ||
+      roundsLost < 0 ||
+      (storedRoundsTimedOut != null && storedRoundsTimedOut < 0) ||
+      roundsAborted < 0) {
+    return const DecodeResult.failure(
+      DecodeFailure(
+        code: DecodeFailureCode.invalidPayload,
+        message: 'Session counters are inconsistent with the ruleset.',
+      ),
+    );
+  }
 
   final currentRoundMap = map['currentRound'];
   if (currentRoundMap is! Map<String, dynamic>) {
@@ -180,7 +197,7 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
   final derivedRoundSeed = effectiveSessionSeed + currentRoundNumber - 1;
   final currentRound = hasRoundSeed
       ? decodedRound
-      : decodedRound._copyWith(roundSeed: derivedRoundSeed);
+      : copyRoundStateSeedInternal(decodedRound, derivedRoundSeed);
 
   final roundResultsRaw = map['roundResults'];
   if (roundResultsRaw is! List<dynamic>) {
@@ -207,6 +224,47 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
     }
     roundResults.add(decoded.value!);
   }
+  if (roundResults.length != roundsCompleted) {
+    return const DecodeResult.failure(
+      DecodeFailure(
+        code: DecodeFailureCode.invalidPayload,
+        message: 'roundResults length must match roundsCompleted.',
+      ),
+    );
+  }
+  for (var index = 0; index < roundResults.length; index++) {
+    if (roundResults[index].roundNumber != index + 1) {
+      return const DecodeResult.failure(
+        DecodeFailure(
+          code: DecodeFailureCode.invalidPayload,
+          message: 'roundResults must be ordered by round number.',
+        ),
+      );
+    }
+  }
+  final resultWins =
+      roundResults.where((result) => result.outcome == RoundOutcome.won).length;
+  final resultLosses = roundResults
+      .where((result) => result.outcome == RoundOutcome.lost)
+      .length;
+  final resultTimeouts = roundResults
+      .where((result) => result.outcome == RoundOutcome.timedOut)
+      .length;
+  final resolvedRoundsTimedOut = storedRoundsTimedOut ?? resultTimeouts;
+  final resultAborts = roundResults
+      .where((result) => result.outcome == RoundOutcome.aborted)
+      .length;
+  if (resultWins != roundsWon ||
+      resultLosses != roundsLost ||
+      resultTimeouts != resolvedRoundsTimedOut ||
+      resultAborts != roundsAborted) {
+    return const DecodeResult.failure(
+      DecodeFailure(
+        code: DecodeFailureCode.invalidPayload,
+        message: 'Round counters must match roundResults outcomes.',
+      ),
+    );
+  }
 
   final roundDecksRaw = map['roundDecks'];
   List<List<Card>>? roundDecks;
@@ -219,18 +277,36 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
         ),
       );
     }
+    if (roundDecksRaw.length != roundCount) {
+      return const DecodeResult.failure(
+        DecodeFailure(
+          code: DecodeFailureCode.invalidPayload,
+          message: 'roundDecks length must match roundsPerGame.',
+        ),
+      );
+    }
     roundDecks = <List<Card>>[];
     for (final rawDeck in roundDecksRaw) {
-      final decodedDeck = TriPeaksState._decodeCardList(rawDeck, 'roundDeck');
+      final decodedDeck = decodeRoundCardsInternal(rawDeck, 'roundDeck');
       if (!decodedDeck.isSuccess) {
         return DecodeResult.failure(decodedDeck.error!);
+      }
+      try {
+        validateRoundDeckInternal(decodedDeck.value!);
+      } on ArgumentError catch (error) {
+        return DecodeResult.failure(
+          DecodeFailure(
+            code: DecodeFailureCode.invalidPayload,
+            message: 'Invalid roundDeck: $error',
+          ),
+        );
       }
       roundDecks.add(decodedDeck.value!);
     }
   }
   final resolvedRoundTimerConfig =
       roundTimerConfigResult?.value ?? const RoundTimerConfig();
-  if (_roundTimerConfigValidationMessage(
+  if (roundTimerConfigValidationMessageInternal(
     resolvedRoundTimerConfig,
     rulesetResult.value!.roundsPerGame,
   )
@@ -263,7 +339,7 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
       roundsCompleted: roundsCompleted,
       roundsWon: roundsWon,
       roundsLost: roundsLost,
-      roundsTimedOut: roundsTimedOut as int? ?? 0,
+      roundsTimedOut: resolvedRoundsTimedOut,
       roundsAborted: roundsAborted,
       roundResults: List<RoundResult>.unmodifiable(roundResults),
       currentRound: currentRound,

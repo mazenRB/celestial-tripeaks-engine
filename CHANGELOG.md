@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Split internal engine libraries by foundation, round, session, replay, and
+  helper responsibilities while keeping the public entrypoints stable.
+
+### Fixed
+
+- Reject semantically inconsistent serialized round, session, and stored-deck
+  state before restoring it.
+
 ## [1.0.0-rc.6] - 2026-10-12
 
 ### Added

@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Session action kinds for replay DTO.
 enum ReplayActionKind {

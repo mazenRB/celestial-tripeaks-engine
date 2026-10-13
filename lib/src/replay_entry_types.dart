@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Failure reason for rejected replay attempts.
 enum ReplayFailureReason {

@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 /// Configurable bonus-slot spawn behavior linked to streak progression.
 enum BonusSlotSpawnPolicy {

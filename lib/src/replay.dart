@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Session replay payload for deterministic reconstruction.
 final class ReplaySession {

@@ -99,13 +99,29 @@ void main() {
       );
       final base = TriPeaksState.newGame(deck: deck, scoreConfig: config);
       final map = base.toMap();
+      final tableau = List<dynamic>.from(map['tableau'] as List<dynamic>);
+      final bonusSlots = Map<String, dynamic>.from(
+        map['bonusSlotsState'] as Map<String, dynamic>,
+      );
+      final slots = List<dynamic>.from(bonusSlots['slots'] as List<dynamic>);
+      final waste = <dynamic>[];
+      for (var index = 0; index < tableau.length; index++) {
+        if (index != 18) {
+          waste.add(tableau[index]);
+        }
+      }
+      waste.addAll(slots[0] as List<dynamic>);
+      slots[0] = waste;
+      bonusSlots['slots'] = slots;
+      map['bonusSlotsState'] = bonusSlots;
+      map['waste'] = waste;
       map['removed'] = List<bool>.generate(
         28,
         (index) => index != 18,
         growable: false,
       );
       final restored = TriPeaksState.tryFromMap(map);
-      expect(restored.isSuccess, isTrue);
+      expect(restored.isSuccess, isTrue, reason: restored.error?.message);
       final state = restored.value!;
 
       final result = tryReduceTriPeaks(

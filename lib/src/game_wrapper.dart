@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Lightweight mutable wrapper around the pure session reducer.
 ///

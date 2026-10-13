@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 /// Immutable single-round TriPeaks state snapshot.
 ///
@@ -352,6 +352,22 @@ final class TriPeaksState {
   ];
 
   static int _computeStockSize(int roundNumber, RoundRulesConfig rules) {
+    if (roundNumber < 1) {
+      throw ArgumentError.value(roundNumber, 'roundNumber', 'Must be >= 1.');
+    }
+    if (rules.stockDecreaseEveryRounds < 1) {
+      throw ArgumentError.value(
+        rules.stockDecreaseEveryRounds,
+        'stockDecreaseEveryRounds',
+        'Must be >= 1.',
+      );
+    }
+    if (rules.startStockSize < 0 || rules.minStockSize < 0) {
+      throw ArgumentError('Stock sizes must be non-negative.');
+    }
+    if (rules.startStockSize < rules.minStockSize) {
+      throw ArgumentError('startStockSize must be >= minStockSize.');
+    }
     final decrease = roundNumber ~/ rules.stockDecreaseEveryRounds;
     final size = rules.startStockSize - decrease;
     return size < rules.minStockSize ? rules.minStockSize : size;
@@ -360,6 +376,9 @@ final class TriPeaksState {
   static void _validateDeck(List<Card> deck) {
     if (deck.length != 52) {
       throw ArgumentError.value(deck.length, 'deck.length', 'Must be 52.');
+    }
+    if (deck.any((card) => card.kind != CardKind.normal)) {
+      throw ArgumentError('Deck must contain standard cards.');
     }
     final unique = deck.toSet();
     if (unique.length != 52) {

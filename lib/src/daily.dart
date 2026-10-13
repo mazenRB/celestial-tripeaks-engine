@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 int dailySeedForDate(
   DateOnly date,
@@ -6,7 +6,7 @@ int dailySeedForDate(
 ) {
   final payload = '${config.namespaceId}|${config.modeId}|'
       '${config.schemaVersion}|${date.toIsoString()}';
-  return _fnv1a32(payload);
+  return fnv1a32SeedInternal(payload);
 }
 
 /// Creates a deterministic daily round from [date] and [config].
@@ -131,15 +131,6 @@ TriPeaksRuleset _rulesetFromDailyConfig(DailyChallengeConfig config) {
         'Supported values are 1, 3, 6, or 10.',
       );
   }
-}
-
-int _fnv1a32(String input) {
-  var hash = 0x811C9DC5;
-  for (final byte in utf8.encode(input)) {
-    hash ^= byte;
-    hash = (hash * 0x01000193) & 0xFFFFFFFF;
-  }
-  return hash & 0x7FFFFFFF;
 }
 
 /// Returns all currently playable tableau indices for [state].

@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Reduces a multi-round session [state] by [action], throwing on failures.
 TriPeaksSessionState reduceTriPeaksSession(

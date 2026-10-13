@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 DecodeResult<TriPeaksState> _triPeaksStateTryFromMap(Map<String, dynamic> map) {
   if (map['schemaVersion'] != _serializationSchemaV1) {
@@ -39,6 +39,7 @@ DecodeResult<TriPeaksState> _triPeaksStateTryFromMap(Map<String, dynamic> map) {
       ),
     );
   }
+  final resolvedRoundNumber = roundNumber as int? ?? 1;
 
   final removed = map['removed'];
   if (removed is! List<dynamic> || removed.any((item) => item is! bool)) {
@@ -332,6 +333,16 @@ DecodeResult<TriPeaksState> _triPeaksStateTryFromMap(Map<String, dynamic> map) {
     ),
   );
   final normalizedWaste = List<Card>.unmodifiable(normalizedSlots.first);
+  final invariantFailure = _roundStateInvariantFailure(
+    tableau: tableauResult.value!,
+    removed: removed.cast<bool>(),
+    stock: stockResult.value!,
+    bonusSlotsState: normalizedBonusSlots,
+    roundNumber: resolvedRoundNumber,
+  );
+  if (invariantFailure != null) {
+    return DecodeResult.failure(invariantFailure);
+  }
   final roundStatusName = map['roundStatus'];
   if (roundStatusName != null && roundStatusName is! String) {
     return const DecodeResult.failure(
@@ -354,7 +365,6 @@ DecodeResult<TriPeaksState> _triPeaksStateTryFromMap(Map<String, dynamic> map) {
       );
     }
   }
-  final resolvedRoundNumber = roundNumber as int? ?? 1;
   final resolvedRoundTimerConfig =
       roundTimerConfigResult?.value ?? const RoundTimerConfig();
   if (_roundTimerConfigValidationMessageForRound(
@@ -403,30 +413,63 @@ DecodeResult<TriPeaksState> _triPeaksStateTryFromMap(Map<String, dynamic> map) {
   );
 }
 
-DecodeResult<List<Card>> _decodeCardListFromRaw(Object? raw, String name) {
-  if (raw is! List<dynamic>) {
-    return DecodeResult.failure(
-      DecodeFailure(
-        code: DecodeFailureCode.invalidPayload,
-        message: '$name must be a list.',
-      ),
+DecodeFailure? _roundStateInvariantFailure({
+  required List<Card> tableau,
+  required List<bool> removed,
+  required List<Card> stock,
+  required BonusSlotsState bonusSlotsState,
+  required int roundNumber,
+}) {
+  if (roundNumber < 1) {
+    return const DecodeFailure(
+      code: DecodeFailureCode.invalidPayload,
+      message: 'roundNumber must be positive.',
     );
   }
-  final cards = <Card>[];
-  for (final item in raw) {
-    if (item is! Map<String, dynamic>) {
-      return DecodeResult.failure(
-        DecodeFailure(
-          code: DecodeFailureCode.invalidPayload,
-          message: '$name items must be maps.',
-        ),
+  if (tableau.length != TriPeaksState._tableauSize ||
+      removed.length != TriPeaksState._tableauSize) {
+    return const DecodeFailure(
+      code: DecodeFailureCode.invalidPayload,
+      message: 'tableau and removed must match the TriPeaks layout.',
+    );
+  }
+  if (tableau.any((card) => card.kind != CardKind.normal) ||
+      stock.any((card) => card.kind != CardKind.normal)) {
+    return const DecodeFailure(
+      code: DecodeFailureCode.invalidPayload,
+      message: 'tableau and stock must contain standard cards.',
+    );
+  }
+  if (tableau.toSet().length != tableau.length) {
+    return const DecodeFailure(
+      code: DecodeFailureCode.invalidPayload,
+      message: 'tableau cards must be unique.',
+    );
+  }
+  final cardsInBonusSlots = bonusSlotsState.slots
+      .expand((slot) => slot)
+      .where((card) => card.kind == CardKind.normal)
+      .toList(growable: false);
+  for (var index = 0; index < tableau.length; index++) {
+    if (removed[index] &&
+        cardsInBonusSlots.where((card) => card == tableau[index]).length != 1) {
+      return const DecodeFailure(
+        code: DecodeFailureCode.invalidPayload,
+        message: 'Removed tableau cards must remain in a bonus pile.',
       );
     }
-    final decoded = Card.tryFromMap(item);
-    if (!decoded.isSuccess) {
-      return DecodeResult.failure(decoded.error!);
-    }
-    cards.add(decoded.value!);
   }
-  return DecodeResult.success(List<Card>.unmodifiable(cards));
+  final activeStandardCards = <Card>[
+    for (var index = 0; index < tableau.length; index++)
+      if (!removed[index]) tableau[index],
+    ...stock,
+    for (final slot in bonusSlotsState.slots) ...slot,
+  ].where((card) => card.kind == CardKind.normal).toList(growable: false);
+  if (activeStandardCards.toSet().length != activeStandardCards.length) {
+    return const DecodeFailure(
+      code: DecodeFailureCode.invalidPayload,
+      message: 'Active standard cards must be unique.',
+    );
+  }
+  return null;
 }

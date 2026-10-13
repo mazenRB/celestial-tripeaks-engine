@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 /// Reduces [state] by [action], throwing on invalid actions.
 TriPeaksState reduceTriPeaks(

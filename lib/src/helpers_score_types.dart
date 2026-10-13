@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'helpers_library.dart';
 
 /// Config for additive independent-run aggregation outside core mechanics.
 final class CompetitionScoreConfig {

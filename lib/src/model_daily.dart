@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Immutable calendar date without timezone/time-of-day.
 final class DateOnly {

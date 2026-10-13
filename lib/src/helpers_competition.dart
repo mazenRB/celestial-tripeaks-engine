@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'helpers_library.dart';
 
 /// Deterministically compares independent completed runs.
 CompetitionComparisonResult compareCompletedRuns(

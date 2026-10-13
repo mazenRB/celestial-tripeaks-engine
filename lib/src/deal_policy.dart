@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Deal generation mode.
 enum DealPolicyMode {
@@ -265,6 +265,6 @@ int _dealAttemptSeed({
     case AttemptSeedStrategy.baseSeedPlusAttempt:
       return (baseSeed + attemptIndex) & 0x7FFFFFFF;
     case AttemptSeedStrategy.fnv1aMix:
-      return _fnv1a32('$baseSeed|$attemptIndex');
+      return fnv1a32SeedInternal('$baseSeed|$attemptIndex');
   }
 }

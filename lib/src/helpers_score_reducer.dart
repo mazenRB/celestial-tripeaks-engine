@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'helpers_library.dart';
 
 /// Reduces [state] by [event], throwing when the event is invalid.
 CompetitionScoreState reduceCompetitionScore(

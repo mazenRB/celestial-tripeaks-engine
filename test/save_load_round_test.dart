@@ -65,9 +65,11 @@ void main() {
       final state = TriPeaksState.newGame(seed: 17);
       final save = encodeSaveRound(state);
       final payload = save['payload'] as Map<String, dynamic>;
-      final removed = (payload['removed'] as List<dynamic>).toList();
-      removed[0] = !(removed[0] as bool);
-      payload['removed'] = removed;
+      final scoreState = Map<String, dynamic>.from(
+        payload['scoreState'] as Map<String, dynamic>,
+      );
+      scoreState['totalScore'] = (scoreState['totalScore'] as int) + 1;
+      payload['scoreState'] = scoreState;
 
       final decoded = decodeSaveRound(save);
 

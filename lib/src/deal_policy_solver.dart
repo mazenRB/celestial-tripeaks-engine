@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 final class _SolvabilitySolver {
   _SolvabilitySolver({
@@ -65,7 +65,7 @@ final class _SolvabilitySolver {
         continue;
       }
       final candidate = _tableau[index];
-      if (!TriPeaksState._areAdjacentRanks(candidate.rank, wasteRank, _rules)) {
+      if (!roundRanksAreAdjacentInternal(candidate.rank, wasteRank, _rules)) {
         continue;
       }
       final nextRemoved = removedMask | (1 << index);

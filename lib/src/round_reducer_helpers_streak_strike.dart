@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 StreakState _onSuccessfulDraw(StreakState streak, StreakConfig config) {
   if (!config.enabled) {

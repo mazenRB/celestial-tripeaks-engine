@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Compact derived status helper for common session UX.
 ///
@@ -48,7 +48,7 @@ final class TriPeaksSessionState {
         TriPeaksState.newGame(deck: deck);
       }
     }
-    if (_roundTimerConfigValidationMessage(
+    if (roundTimerConfigValidationMessageInternal(
       roundTimerConfig,
       ruleset.roundsPerGame,
     )

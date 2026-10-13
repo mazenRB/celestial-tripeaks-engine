@@ -153,6 +153,22 @@ TriPeaksState _stateWithTwoPeaksToClear() {
   final payload = initialState.toMap();
   final removed = List<bool>.filled(initialState.removed.length, true);
   removed[21] = false;
+  final tableau = List<dynamic>.from(payload['tableau'] as List<dynamic>);
+  final bonusSlots = Map<String, dynamic>.from(
+    payload['bonusSlotsState'] as Map<String, dynamic>,
+  );
+  final slots = List<dynamic>.from(bonusSlots['slots'] as List<dynamic>);
+  final waste = <dynamic>[];
+  for (var index = 0; index < tableau.length; index++) {
+    if (index != 21) {
+      waste.add(tableau[index]);
+    }
+  }
+  waste.addAll(slots[0] as List<dynamic>);
+  slots[0] = waste;
+  bonusSlots['slots'] = slots;
+  payload['bonusSlotsState'] = bonusSlots;
+  payload['waste'] = waste;
   payload['removed'] = removed;
   payload['clearedPeaksAwardedMask'] = 4;
 

@@ -225,27 +225,29 @@ void main() {
       expect(decode.isSuccess, isTrue);
       expect(decode.value!.finalScore, isNull);
 
-      final baseSession = TriPeaksSessionState.newSession(
+      var baseSession = TriPeaksSessionState.newSession(
         ruleset: TriPeaksRuleset.threeRounds,
         seed: 99,
       );
+      baseSession = reduceTriPeaksSession(
+        baseSession,
+        const AbortRoundAction(),
+      );
+      baseSession = reduceTriPeaksSession(
+        baseSession,
+        const AbortRoundAction(),
+      );
       final map = baseSession.toMap();
-      map['roundResults'] = <Map<String, dynamic>>[
-        <String, dynamic>{
-          'schemaVersion': 1,
-          'type': 'round_result',
-          'roundNumber': 1,
-          'outcome': 'lost',
-        },
-        <String, dynamic>{
-          'schemaVersion': 1,
-          'type': 'round_result',
-          'roundNumber': 2,
-          'outcome': 'aborted',
-          'abortReason': 'userSkip',
-          'finalScore': 7,
-        },
-      ];
+      final results = List<Map<String, dynamic>>.from(
+        (map['roundResults'] as List<dynamic>).map(
+          (result) => Map<String, dynamic>.from(
+            result as Map<String, dynamic>,
+          ),
+        ),
+      );
+      results.first.remove('finalScore');
+      results.last['finalScore'] = 7;
+      map['roundResults'] = results;
       final rebuilt = TriPeaksSessionState.tryFromMap(map);
       expect(rebuilt.isSuccess, isTrue);
       final withLegacyResult = rebuilt.value!;

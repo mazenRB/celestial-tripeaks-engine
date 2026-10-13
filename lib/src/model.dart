@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'foundation.dart';
 
 /// The four standard suits in a card deck.
 enum Suit {

@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'helpers_library.dart';
 
 /// Neutral helper symbols are split into focused part files:
 /// competition types/comparison and score types/reducer.

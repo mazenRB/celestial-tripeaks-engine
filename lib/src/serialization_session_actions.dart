@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'session.dart';
 
 /// Serializes one session action with schema/type envelope.
 Map<String, dynamic> sessionActionToMap(TriPeaksSessionAction action) {

@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 final class _TriPeaksSnapshot {
   const _TriPeaksSnapshot({
@@ -75,16 +75,15 @@ final class _TriPeaksSnapshot {
         ),
       );
     }
-    final tableauResult =
-        TriPeaksState._decodeCardList(map['tableau'], 'tableau');
+    final tableauResult = decodeRoundCardsInternal(map['tableau'], 'tableau');
     if (!tableauResult.isSuccess) {
       return DecodeResult.failure(tableauResult.error!);
     }
-    final wasteResult = TriPeaksState._decodeCardList(map['waste'], 'waste');
+    final wasteResult = decodeRoundCardsInternal(map['waste'], 'waste');
     if (!wasteResult.isSuccess) {
       return DecodeResult.failure(wasteResult.error!);
     }
-    final stockResult = TriPeaksState._decodeCardList(map['stock'], 'stock');
+    final stockResult = decodeRoundCardsInternal(map['stock'], 'stock');
     if (!stockResult.isSuccess) {
       return DecodeResult.failure(stockResult.error!);
     }
@@ -200,6 +199,29 @@ final class _TriPeaksSnapshot {
     if (!bonusSlotsResult.isSuccess) {
       return DecodeResult.failure(bonusSlotsResult.error!);
     }
+    final decodedBonusSlots = bonusSlotsResult.value!;
+    final normalizedSlots = <List<Card>>[...decodedBonusSlots.slots];
+    if (normalizedSlots.first.isEmpty && wasteResult.value!.isNotEmpty) {
+      normalizedSlots[0] = wasteResult.value!;
+    }
+    final normalizedBonusSlots = decodedBonusSlots.copyWith(
+      slots: List<List<Card>>.unmodifiable(
+        normalizedSlots
+            .map((slot) => List<Card>.unmodifiable(slot))
+            .toList(growable: false),
+      ),
+    );
+    final normalizedWaste = List<Card>.unmodifiable(normalizedSlots.first);
+    final invariantFailure = _roundStateInvariantFailure(
+      tableau: tableauResult.value!,
+      removed: removed.cast<bool>(),
+      stock: stockResult.value!,
+      bonusSlotsState: normalizedBonusSlots,
+      roundNumber: roundNumber,
+    );
+    if (invariantFailure != null) {
+      return DecodeResult.failure(invariantFailure);
+    }
     final lastSuccessfulTableauRank = map['lastSuccessfulTableauRank'];
     if (lastSuccessfulTableauRank != null &&
         lastSuccessfulTableauRank is! String) {
@@ -239,7 +261,7 @@ final class _TriPeaksSnapshot {
       _TriPeaksSnapshot(
         tableau: tableauResult.value!,
         removed: removed.cast<bool>(),
-        waste: wasteResult.value!,
+        waste: normalizedWaste,
         stock: stockResult.value!,
         roundNumber: roundNumber,
         roundStatus: roundStatus,
@@ -249,7 +271,7 @@ final class _TriPeaksSnapshot {
         strikeTimerState: strikeTimerResult.value!,
         timeBonusTimerState:
             timeBonusTimerResult?.value ?? TimeBonusTimerState.initial,
-        bonusSlotsState: bonusSlotsResult.value!,
+        bonusSlotsState: normalizedBonusSlots,
         lastSuccessfulTableauRank: decodedLastSuccessfulTableauRank,
         clearedPeaksAwardedMask: clearedPeaksAwardedMask,
         bonusAnchorSpawnNonce: bonusAnchorSpawnNonce as int? ?? 0,

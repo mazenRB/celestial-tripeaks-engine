@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 /// Describes one peak newly cleared by a successful round action.
 final class PeakClearedEvent {

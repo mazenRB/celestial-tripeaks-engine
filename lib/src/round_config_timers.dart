@@ -1,4 +1,4 @@
-part of 'tripeaks_engine_internal.dart';
+part of 'round.dart';
 
 /// Configurable per-round countdown behavior.
 final class RoundTimerConfig {
