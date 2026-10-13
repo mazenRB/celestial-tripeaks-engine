@@ -54,6 +54,74 @@ void main() {
       expect(decoded.error?.code, DecodeFailureCode.invalidPayload);
     });
 
+    test('rejects in-range current round inconsistent with progress', () {
+      final map = TriPeaksSessionState.newSession(
+        ruleset: TriPeaksRuleset.threeRounds,
+        seed: 42,
+      ).toMap();
+      map['currentRoundNumber'] = 2;
+
+      final decoded = TriPeaksSessionState.tryFromMap(map);
+
+      expect(decoded.isSuccess, isFalse);
+      expect(decoded.error?.code, DecodeFailureCode.invalidPayload);
+    });
+
+    test('rejects skipped progress even when round numbers agree', () {
+      final map = TriPeaksSessionState.newSession(
+        ruleset: TriPeaksRuleset.threeRounds,
+        seed: 42,
+      ).toMap();
+      final currentRound = Map<String, dynamic>.from(
+        map['currentRound'] as Map<String, dynamic>,
+      );
+      map['currentRoundNumber'] = 2;
+      currentRound['roundNumber'] = 2;
+      currentRound['roundSeed'] = 43;
+      map['currentRound'] = currentRound;
+
+      final decoded = TriPeaksSessionState.tryFromMap(map);
+
+      expect(decoded.isSuccess, isFalse);
+      expect(decoded.error?.code, DecodeFailureCode.invalidPayload);
+    });
+
+    test('accepts a completed session after aborting the final round', () {
+      var session = TriPeaksSessionState.newSession(
+        ruleset: TriPeaksRuleset.threeRounds,
+        seed: 42,
+      );
+      for (var round = 0; round < 3; round++) {
+        session = reduceTriPeaksSession(session, const AbortRoundAction());
+      }
+
+      final decoded = TriPeaksSessionState.tryFromMap(session.toMap());
+
+      expect(decoded.isSuccess, isTrue);
+      expect(decoded.value?.roundsAborted, 3);
+    });
+
+    test('restores a missing legacy round number from session progress', () {
+      final firstRound = TriPeaksSessionState.newSession(
+        ruleset: TriPeaksRuleset.threeRounds,
+        seed: 42,
+      );
+      final secondRound = reduceTriPeaksSession(
+        firstRound,
+        const AbortRoundAction(),
+      );
+      final map = secondRound.toMap();
+      final currentRound = Map<String, dynamic>.from(
+        map['currentRound'] as Map<String, dynamic>,
+      )..remove('roundNumber');
+      map['currentRound'] = currentRound;
+
+      final decoded = TriPeaksSessionState.tryFromMap(map);
+
+      expect(decoded.isSuccess, isTrue);
+      expect(decoded.value?.currentRound.roundNumber, 2);
+    });
+
     test('rejects stored round decks with the wrong count', () {
       final map = TriPeaksSessionState.newSession(
         ruleset: TriPeaksRuleset.oneRound,

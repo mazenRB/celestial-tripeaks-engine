@@ -18,6 +18,14 @@ TriPeaksState copyRoundStateSeedInternal(
   return state._copyWith(roundSeed: roundSeed);
 }
 
+/// Restores a round number absent from an older Session snapshot.
+TriPeaksState copyRoundStateNumberInternal(
+  TriPeaksState state,
+  int roundNumber,
+) {
+  return state._copyWith(roundNumber: roundNumber);
+}
+
 /// Checks rank adjacency using the rules owned by the Round library.
 bool roundRanksAreAdjacentInternal(
   Rank left,

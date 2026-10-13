@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 
 - Reject semantically inconsistent serialized round, session, and stored-deck
   state before restoring it.
+- Reject session snapshots whose current round skips completed-round progress.
 
 ## [1.0.0-rc.6] - 2026-10-12
 

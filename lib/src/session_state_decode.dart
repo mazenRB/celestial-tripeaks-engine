@@ -191,13 +191,20 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
     return DecodeResult.failure(currentRoundResult.error!);
   }
   final hasRoundSeed = currentRoundMap['roundSeed'] is int;
+  final hasRoundNumber = currentRoundMap['roundNumber'] is int;
   final decodedRound = currentRoundResult.value!;
   final effectiveSessionSeed =
       (seedRaw as int?) ?? TriPeaksSessionState.defaultSeed;
   final derivedRoundSeed = effectiveSessionSeed + currentRoundNumber - 1;
-  final currentRound = hasRoundSeed
+  var currentRound = hasRoundSeed
       ? decodedRound
       : copyRoundStateSeedInternal(decodedRound, derivedRoundSeed);
+  if (!hasRoundNumber) {
+    currentRound = copyRoundStateNumberInternal(
+      currentRound,
+      currentRoundNumber,
+    );
+  }
 
   final roundResultsRaw = map['roundResults'];
   if (roundResultsRaw is! List<dynamic>) {
@@ -262,6 +269,25 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
       DecodeFailure(
         code: DecodeFailureCode.invalidPayload,
         message: 'Round counters must match roundResults outcomes.',
+      ),
+    );
+  }
+
+  final currentRoundCompleted = roundsCompleted == currentRoundNumber;
+  final currentRoundActive = roundsCompleted == currentRoundNumber - 1;
+  final finalRoundAborted = currentRoundCompleted &&
+      currentRoundNumber == roundCount &&
+      roundResults.last.outcome == RoundOutcome.aborted;
+  if (currentRound.roundNumber != currentRoundNumber ||
+      (!currentRoundActive && !currentRoundCompleted) ||
+      (currentRoundActive && currentRound.isFinished) ||
+      (currentRoundCompleted &&
+          !currentRound.isFinished &&
+          !finalRoundAborted)) {
+    return const DecodeResult.failure(
+      DecodeFailure(
+        code: DecodeFailureCode.invalidPayload,
+        message: 'Current round must match completed round progress.',
       ),
     );
   }

@@ -1,6 +1,6 @@
 # Serialization and Versioning
 
-Last updated: 2026-10-12
+Last updated: 2026-10-13
 
 ## Rules
 
@@ -29,6 +29,7 @@ placement, and uniqueness across active piles. Undo snapshots use the same
 checks as the live round state.
 
 Session-state decoding rejects counters inconsistent with the ruleset or round
-results. Stored round-deck arrays must contain exactly one valid deck per round.
-When decoding a legacy payload without `roundsTimedOut`, the count is restored
-from the round results.
+results and checks that the current round follows completed-round progress.
+Stored round-deck arrays must contain exactly one valid deck per round. Legacy
+payloads without `roundsTimedOut` restore the count from round results; a
+missing round number in the current round inherits the session round number.
