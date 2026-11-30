@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0-rc.7] - 2026-11-30
+
 ### Changed
 
 - Split internal engine libraries by foundation, round, session, replay, and
