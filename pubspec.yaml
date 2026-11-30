@@ -1,6 +1,6 @@
 name: celestial_tripeaks
 description: Classic Solitaire TriPeaks game engine in pure Dart.
-version: 1.0.0-rc.7
+version: 1.0.0-rc.8
 publish_to: none
 homepage: https://github.com/mazenRB/celestial-tripeaks-engine
 repository: https://github.com/mazenRB/celestial-tripeaks-engine
@@ -10,5 +10,6 @@ environment:
   sdk: ^3.3.0
 
 dev_dependencies:
+  analyzer: '>=6.4.1 <11.0.0'
   lints: ^5.0.0
   test: ^1.25.0

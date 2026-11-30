@@ -1,8 +1,9 @@
 # Engine API Guide
 
-Last updated: 2026-04-17
+Last updated: 2026-11-30
 
-This guide focuses on practical integration using the package entrypoints.
+All three entrypoints work offline with only the Dart SDK. A local path
+dependency can be resolved with `dart pub get --offline`.
 
 ## Import Map
 
@@ -12,14 +13,6 @@ This guide focuses on practical integration using the package entrypoints.
   - replay, replay verification, save/load
 - `package:celestial_tripeaks/tripeaks_helpers.dart`
   - neutral completed-run results and helper comparison utilities
-- `package:celestial_tripeaks/tripeaks_multiplayer.dart`
-  - optional versioned rooms, Async 1v1, and Live round coordination
-- `package:celestial_tripeaks/tripeaks_authority.dart`
-  - optional replay-based multiplayer submission verification
-
-Multiplayer is separate from the core engine import. See
-[`multiplayer_api.md`](multiplayer_api.md) for its room lifecycle, timer
-configuration, and application/backend responsibilities.
 
 ## Core Types You Will Use
 
@@ -29,6 +22,13 @@ configuration, and application/backend responsibilities.
 - `TriPeaksAction`
 - `reduceTriPeaks(...)`
 - `tryReduceTriPeaks(...)`
+
+### Timers
+
+Dispatch `StartRoundTimerAction` to start a configured round timer. Pass
+elapsed whole seconds and the current deadline token to
+`AdvanceRoundTimerAction`. The application supplies elapsed time, so the engine
+can reconstruct timer behavior from recorded actions.
 
 ### Session Progression
 
@@ -53,6 +53,9 @@ configuration, and application/backend responsibilities.
 - `TriPeaksReplay` (`ReplaySession` alias)
 - `recordAction(...)`
 - `replayToState(...)`
+- `replayFingerprint(...)` and `sessionFingerprint(...)` for replay parity
+- `encodeSaveRound(...)`, `encodeSaveSession(...)`, and `encodeSaveReplay(...)`
+  with matching decode functions that validate save envelopes and fingerprints
 
 ### Helpers
 
@@ -197,7 +200,8 @@ final session = newDailySessionForPreset(
 ```
 
 Preset-backed daily helpers derive `modeId` from the engine-owned preset id and
-reuse the resolved bundle configs.
+reuse the resolved bundle configs. Use `dailySeedForDate(date, config)` when
+only the deterministic seed is needed.
 
 ### 5) Completed-Run Helpers
 
@@ -240,7 +244,7 @@ Primary map/json contracts:
 
 - `...toMap()` on state/action/config payloads.
 - `tryFromMap(...)` decode paths that return typed decode failures.
-- Save helpers in `lib/src/save.dart` for round/session/replay envelopes.
+- Save helpers from `tripeaks_replay.dart` for round/session/replay envelopes.
 - Helper payloads follow the same `schemaVersion`/`type` rules.
 
 Detailed policy: `/docs/serialization_and_versioning.md`.
@@ -251,8 +255,6 @@ Detailed policy: `/docs/serialization_and_versioning.md`.
 - Persist payloads exactly as emitted by `toMap()`.
 - Do not mutate envelope fields before persistence or transport.
 - Keep engine version and schema version in logs and diagnostics.
-- Keep room concerns narrow. Social, transport, identity, notification, and
-  backend-specific lobby concerns belong outside the engine.
 
 Bonus-slot helper:
 

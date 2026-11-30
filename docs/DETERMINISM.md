@@ -6,18 +6,16 @@ Import guidance:
 
 - `tripeaks_engine.dart` for state/session fingerprints
 - `tripeaks_replay.dart` for replay logging and replay fingerprints
-- `tripeaks_multiplayer.dart` for deterministic room/match event reducers
-- `tripeaks_authority.dart` for replay-based result verification
 
 ## Deterministic Inputs
 
 A state transition is fully determined by:
 - seed
 - current state
-- action/event
+- action
 - configs
 - explicit logical tick/sequence where required
-- explicit elapsed-time actions for Async deadlines and Live intermissions
+- explicit timer actions with elapsed seconds or deadline tokens as required
 
 ## Deterministic Outputs
 
@@ -34,7 +32,7 @@ APIs:
 - `replayFingerprint(ReplaySession, [step])`
 
 Use these for:
-- client/server sync checks
+- state and replay parity checks
 - replay verification
 - save/load integrity checks
 

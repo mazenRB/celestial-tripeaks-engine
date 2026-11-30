@@ -17,12 +17,8 @@ Last updated: 2026-10-12
 - `engine_api_guide.md`
   - Audience: Engine integrators
   - Purpose: core types, reducer usage, integration recipes
-- `multiplayer_api.md`
-  - Audience: app and backend engineers integrating Async or Live play
-  - Purpose: room lifecycle, synchronized round progression, and verification
-
 - `serialization_and_versioning.md`
-  - Audience: Engine integrators, platform/backend engineers
+  - Audience: Engine integrators
   - Purpose: envelope contracts, schema and engine version policy
 
 ## Operations and Tooling

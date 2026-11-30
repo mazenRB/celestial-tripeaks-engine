@@ -31,7 +31,6 @@ Update docs when any of the following change:
 
 - public APIs exported from `lib/tripeaks_engine.dart`
 - serialization envelope fields, schema behavior, or decode rules
-- authority runtime sequencing/persistence behavior
 - CLI commands/flags/default semantics
 - config defaults or tuning behavior
 

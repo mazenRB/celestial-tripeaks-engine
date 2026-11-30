@@ -25,12 +25,11 @@ This checklist is the minimum bar before publishing a release.
   - decode recomputes and verifies fingerprint
   - corruption returns typed `corruptSave`
   - unsupported version returns typed failure
-- Multiplayer determinism checks pass:
-  - Async rejects any roster other than two players
-  - Live waits for all round results and starts existing configured timers
-  - Skip votes and intermission expiry advance the same shared round
-  - Room/match snapshots and ordered event replays round-trip exactly
-  - Authority rejects mismatched seed/rules and incomplete sessions
+- The architecture tests verify the core entrypoints and their dependencies.
+- A standalone Dart consumer resolves a local path dependency with
+  `dart pub get --offline` and runs the engine example directly in the Dart VM.
+- `dart pub deps --json` in the standalone consumer lists only the consumer
+  and the engine.
 
 ## Versioning discipline
 

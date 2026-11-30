@@ -12,8 +12,8 @@ resolved bundles through `TriPeaksModeBundle`.
 
 - `classic` is the default standard single-round Solitaire TriPeaks preset.
 - `celestial` is an engine-owned custom preset with centralized tuning values.
-- Bundles also include `DealPolicyConfig`, so preset-backed match/server setup
-  can reuse deterministic deal selection rules without rebuilding them.
+- Bundles also include `DealPolicyConfig` for deterministic deal selection
+  using the preset's policy.
 
 Bundle serialization stores both `presetId` and the fully resolved nested
 config values. Decode preserves those resolved values exactly and does not
@@ -235,7 +235,7 @@ Risk notes:
 
 - Higher attempt/solver bounds improve solvability checks but increase CPU.
 
-## Session and Match
+## Session and Completed-Run Scoring
 
 ### Session score surfaces
 
@@ -259,12 +259,12 @@ Risk notes:
 
 - Longer sessions increase variance and time-to-completion.
 
-### `MatchScoreConfig`
+### `CompetitionScoreConfig`
 
 Defaults:
 
-- `firstFinishBonus = 0`
-- `rankingAdjustments = {}`
+- `completionBonus = 0`
+- `placementAdjustments = {}`
 
 Risk notes:
 
@@ -274,4 +274,3 @@ Risk notes:
 
 - Start with defaults and adjust one parameter family at a time.
 - Validate deterministic replay equivalence after config changes.
-- Keep multiplayer orchestration tuning outside this package boundary.

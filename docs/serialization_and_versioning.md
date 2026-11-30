@@ -16,11 +16,6 @@ Last updated: 2026-10-13
 - Core round, session, config, and action payloads.
 - Replay and save envelopes.
 - Completed-run helper results.
-- Optional multiplayer room, match, event, and result payloads.
-
-Multiplayer state is deterministic game data, not transport or backend
-metadata. Presence, authenticated identities, reconnect state, and storage
-schemas remain application responsibilities.
 
 ## Semantic State Validation
 

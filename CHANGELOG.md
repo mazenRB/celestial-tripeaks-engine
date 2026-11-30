@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0-rc.8] - 2026-11-30
+
+### Removed
+
+- Removed the `tripeaks_multiplayer.dart` and `tripeaks_authority.dart`
+  entrypoints, including room and match coordination and submission
+  verification. This is a breaking change for callers of those APIs.
+  Pin `v1.0.0-rc.7` to use them or inspect their implementation and tests.
+
+### Changed
+
+- Documented the offline Dart core and added architecture tests for its public
+  entrypoints and internal dependencies. Core, replay, save, and helper APIs
+  retain their RC.7 behavior and payload formats.
+
 ## [1.0.0-rc.7] - 2026-11-30
 
 ### Changed

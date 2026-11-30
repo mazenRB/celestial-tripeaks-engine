@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:test/test.dart';
 
 const _partsByLibrary = <String, List<String>>{
@@ -73,7 +75,70 @@ const _partsByLibrary = <String, List<String>>{
 
 String _source(String path) => File(path).readAsStringSync();
 
+const _libraryPrefix = 'lib/';
+const _packagePrefix = 'package:celestial_tripeaks/';
+
+final _coreFiles = <String>{
+  'lib/tripeaks_engine.dart',
+  'lib/tripeaks_replay.dart',
+  'lib/tripeaks_helpers.dart',
+  'lib/src/tripeaks_engine_internal.dart',
+  for (final library in _partsByLibrary.keys) 'lib/src/$library',
+  for (final parts in _partsByLibrary.values)
+    for (final part in parts) 'lib/src/$part',
+};
+
+Uri _packageUri(String file) =>
+    Uri.parse('$_packagePrefix${file.substring(_libraryPrefix.length)}');
+
+Iterable<StringLiteral> _dependencyUris(CompilationUnit unit) sync* {
+  for (final directive in unit.directives) {
+    if (directive is UriBasedDirective) yield directive.uri;
+    if (directive case PartOfDirective(uri: final uri?)) yield uri;
+    if (directive is NamespaceDirective) {
+      for (final configuration in directive.configurations) {
+        yield configuration.uri;
+      }
+    }
+  }
+}
+
 void main() {
+  test('lib contains only the public core entrypoints and owned sources', () {
+    final entries = Directory('lib').listSync(
+      recursive: true,
+      followLinks: false,
+    );
+    expect(entries.whereType<Link>().map((link) => link.uri.path), isEmpty);
+
+    final dartFiles = entries
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .map((file) => file.uri.path);
+
+    expect(dartFiles, unorderedEquals(_coreFiles));
+  });
+
+  test('core directives depend only on core sources and offline SDK APIs', () {
+    final allowed = <Uri>{
+      Uri.parse('dart:convert'),
+      Uri.parse('dart:math'),
+      ..._coreFiles.map(_packageUri),
+    };
+
+    for (final file in _coreFiles) {
+      final unit = parseString(content: _source(file), path: file).unit;
+      for (final literal in _dependencyUris(unit)) {
+        final uri = literal.stringValue;
+        expect(
+          uri == null ? null : _packageUri(file).resolve(uri),
+          isIn(allowed),
+          reason: '$file references ${uri ?? literal.toSource()}',
+        );
+      }
+    }
+  });
+
   test('engine parts have one owner per feature library', () {
     final seenParts = <String>{};
 
