@@ -101,6 +101,45 @@ void main() {
       expect(decoded.value?.roundsAborted, 3);
     });
 
+    test('rejects a final abort with a conflicting round status', () {
+      final session = reduceTriPeaksSession(
+        TriPeaksSessionState.newSession(ruleset: TriPeaksRuleset.oneRound),
+        const AbortRoundAction(),
+      );
+      final map = session.toMap();
+      final currentRound = Map<String, dynamic>.from(
+        map['currentRound'] as Map<String, dynamic>,
+      )..['roundStatus'] = 'won';
+      map['currentRound'] = currentRound;
+
+      final decoded = TriPeaksSessionState.tryFromMap(map);
+
+      expect(decoded.isSuccess, isFalse);
+      expect(decoded.error?.code, DecodeFailureCode.invalidPayload);
+    });
+
+    test('rejects a completed result that disagrees with round state', () {
+      final session = reduceTriPeaksSession(
+        TriPeaksSessionState.newSession(ruleset: TriPeaksRuleset.oneRound),
+        const AbortRoundAction(),
+      );
+      final map = session.toMap();
+      final results = List<dynamic>.from(map['roundResults'] as List<dynamic>);
+      results[0] = Map<String, dynamic>.from(
+        results[0] as Map<String, dynamic>,
+      )
+        ..['outcome'] = 'won'
+        ..remove('abortReason');
+      map['roundResults'] = results;
+      map['roundsWon'] = 1;
+      map['roundsAborted'] = 0;
+
+      final decoded = TriPeaksSessionState.tryFromMap(map);
+
+      expect(decoded.isSuccess, isFalse);
+      expect(decoded.error?.code, DecodeFailureCode.invalidPayload);
+    });
+
     test('restores a missing legacy round number from session progress', () {
       final firstRound = TriPeaksSessionState.newSession(
         ruleset: TriPeaksRuleset.threeRounds,

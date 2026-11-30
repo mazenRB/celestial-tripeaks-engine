@@ -281,6 +281,9 @@ DecodeResult<TriPeaksSessionState> _decodeTriPeaksSessionState(
   if (currentRound.roundNumber != currentRoundNumber ||
       (!currentRoundActive && !currentRoundCompleted) ||
       (currentRoundActive && currentRound.isFinished) ||
+      (finalRoundAborted &&
+          (currentRound.isFinished ||
+              currentRound.roundStatus != RoundStatus.inProgress)) ||
       (currentRoundCompleted &&
           !currentRound.isFinished &&
           !finalRoundAborted)) {
